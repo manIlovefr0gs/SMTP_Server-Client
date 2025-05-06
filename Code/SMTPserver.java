@@ -62,12 +62,11 @@ public class SmtpServer {
                         }
 
                         if (input.startsWith("HELO ")) {
-                            /* - schicken unseren eigenen Hostnamen an den Client zur Identifikation
-                               - identifiziere Client, also muss nach "HELO " noch was stehen.
+                            /* - identifiziere Client, also muss nach "HELO " noch was stehen.
                                - speicher den Hostname in session:
                                     - keine weiteren sessions mit gleichem Host
                                     - session ist in default state, ohne weitere Informationen und nur Helo-Zustand true
-                               - schicken ein OK
+                               - - schicken unseren eigenen Hostnamen an den Client zur Identifikation als OK
                             */
                             String hostname = input.substring(5).trim();
 
