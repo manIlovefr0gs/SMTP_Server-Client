@@ -1,0 +1,22 @@
+package smtp;
+
+public class SMTPCommandParser {
+    public static SMTPCommand parse(String line) {
+        final String trimmed = line.strip().trim();
+        final SMTPCommandType type = SMTPCommandType.from(trimmed);
+        final String args = switch (type) {
+            case HELO -> trimmed.substring(type.commandString.length());
+            case MAIL_FROM, RCPT_TO -> extractAddress(line, type.commandString.length());
+            case DATA, HELP, QUIT -> null;
+        };
+        return new SMTPCommand(type, args);
+    }
+
+    private static String extractAddress(String line, int offset) {
+        final String address = line.substring(offset);
+        if (address.startsWith("<") && address.endsWith(">")) {
+            return address.substring(1, address.length() - 1);
+        }
+        return address;
+    }
+}
