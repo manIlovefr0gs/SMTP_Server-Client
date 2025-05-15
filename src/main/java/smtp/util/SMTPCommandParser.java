@@ -1,8 +1,11 @@
 package smtp;
 
+import smtp.model.SMTPCommand;
+import smtp.model.SMTPCommandType;
+
 public class SMTPCommandParser {
     public static SMTPCommand parse(String line) {
-        final String trimmed = line.strip().trim();
+        final String trimmed = line.strip();
         final SMTPCommandType type = SMTPCommandType.from(trimmed);
         final String args = switch (type) {
             case HELO -> trimmed.substring(type.commandString.length());
