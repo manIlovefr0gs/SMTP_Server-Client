@@ -1,4 +1,4 @@
-package smtp;
+package smtp.model;
 
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -12,7 +12,7 @@ public enum SMTPCommandType {
     QUIT("QUIT"), //
     HELP("HELP");
 
-    final String commandString;
+    public final String commandString;
 
     SMTPCommandType(String commandString) {
         this.commandString = commandString;

@@ -1,4 +1,4 @@
-package smtp;
+package smtp.util;
 
 import smtp.model.SMTPCommand;
 import smtp.model.SMTPCommandType;
