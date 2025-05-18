@@ -20,34 +20,31 @@ public class SMTPServer {
     private Selector selector;
     private final InetSocketAddress listenAddress;
     private static final int DEFAULT_PORT = 8025;
+    private ServerSocketChannel serverSocketChannel;
 
     public SMTPServer(int port) throws IOException {
         this.listenAddress = new InetSocketAddress(port);
     }
 
-    public void startServer() {
-        try (
-                Selector selector = Selector.open();
-                ServerSocketChannel serverChannel = ServerSocketChannel.open()
-        ) {
-            this.selector = selector;
+    public void startServer() throws IOException {
+        selector = Selector.open();
+        serverSocketChannel = ServerSocketChannel.open();
 
-            serverChannel.configureBlocking(false);
-            serverChannel.bind(listenAddress);
+        serverSocketChannel.configureBlocking(false);
+        serverSocketChannel.bind(listenAddress);
+        serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);
 
-            serverChannel.register(this.selector, SelectionKey.OP_ACCEPT);
+        log.info("Server started on port:" + listenAddress.getPort());
 
-            log.info("Server started on port:" + listenAddress.getPort());
+        try {
+            while (selector.isOpen()) {
+                selector.select();
 
-            while (!Thread.currentThread().isInterrupted()) {
-                this.selector.select();
-
-                Set<SelectionKey> selectedKeys = this.selector.selectedKeys();
+                Set<SelectionKey> selectedKeys = selector.selectedKeys();
                 Iterator<SelectionKey> keyIterator = selectedKeys.iterator();
 
                 while (keyIterator.hasNext()) {
                     SelectionKey key = keyIterator.next();
-
                     keyIterator.remove();
 
                     if (!key.isValid()) {
@@ -63,7 +60,6 @@ public class SMTPServer {
                     }
                 }
             }
-
         } catch (IOException e) {
             log.severe("Server exception: " + e.getMessage());
             e.printStackTrace();
@@ -73,8 +69,12 @@ public class SMTPServer {
     }
 
     private void acceptConnection(SelectionKey key) throws IOException {
-        try (ServerSocketChannel serverChannel = (ServerSocketChannel) key.channel()) {
-            SocketChannel clientChannel = serverChannel.accept();
+        ServerSocketChannel serverChannel = (ServerSocketChannel) key.channel();
+        SocketChannel clientChannel = serverChannel.accept();
+
+        if (clientChannel == null) {
+            return;
+        }
 
             clientChannel.configureBlocking(false);
             InetSocketAddress remoteAddress = (InetSocketAddress) clientChannel.getRemoteAddress();
@@ -91,10 +91,9 @@ public class SMTPServer {
             }
             log.info("Sent to " + remoteAddress + ": " + greeting.replace("\r\n", "<CRLF>\n"));
 
-        } catch (IOException e) {
-            log.severe("Server exception: " + e.getMessage());
-            e.printStackTrace();
-        }
+
+
+
     }
 
     private void readData(SelectionKey key) throws IOException {
