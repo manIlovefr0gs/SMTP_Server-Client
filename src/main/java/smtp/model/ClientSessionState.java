@@ -125,7 +125,9 @@ public class ClientSessionState {
                     setCurrentState(ClientSMTPState.QUIT_SENT);
                     response = "221 Tschau Kakao\r\n";
                 } else if (commandType == SMTPCommandType.HELP) {
-                    response = "214 Supported commands: HELO, MAIL FROM, RCPT TO, DATA, HELP, QUIT\r\n";
+
+                    response = getHelp(arguments);
+
                 } else {
                     response = "503 Bad sequence of commands\r\n";
                 }
@@ -139,7 +141,10 @@ public class ClientSessionState {
                     setCurrentState(ClientSMTPState.QUIT_SENT);
                     response = "221 Tschau Kakao\r\n";
                 } else if (commandType == SMTPCommandType.HELP) {
-                    response = "214 Supported commands: HELO, MAIL FROM, RCPT TO, DATA, HELP, QUIT\r\n";
+
+
+                    response = getHelp(arguments);
+
                 } else {
                     response = "503 Bad sequence of commands\r\n";
                 }
@@ -159,7 +164,9 @@ public class ClientSessionState {
                     setCurrentState(ClientSMTPState.QUIT_SENT);
                     response = "221 Tschau Kakao\r\n";
                 } else if (commandType == SMTPCommandType.HELP) {
-                    response = "214 Supported commands: HELO, MAIL FROM, RCPT TO, DATA, HELP, QUIT\r\n";
+
+                    response = getHelp(arguments);
+
                 } else {
                     response = "503 Bad sequence of commands\r\n";
                 }
@@ -189,7 +196,9 @@ public class ClientSessionState {
                     setCurrentState(ClientSMTPState.QUIT_SENT);
                     response = "221 Tschau Kakao\r\n";
                 } else if (commandType == SMTPCommandType.HELP) {
-                    response = "214 Supported commands: HELO, MAIL FROM, RCPT TO, DATA, HELP, QUIT\r\n";
+
+                    response = getHelp(arguments);
+
                 } else {
                     response = "503 Bad sequence of commands\r\n";
                 }
@@ -206,6 +215,18 @@ public class ClientSessionState {
         }
 
         return response;
+    }
+
+    private String getHelp(String arguments) {
+        return switch (arguments) {
+            case null -> "214 Supported commands: HELO, MAIL FROM, RCPT TO, DATA, HELP, QUIT\r\n";
+            case "HELO" -> "214 HELO <hostname>: identify yourself to the server\r\n";
+            case "MAIL", "MAIL FROM" -> "214 MAIL FROM:<address>: specify sender\r\n";
+            case "RCPT", "RCPT TO" -> "214 RCPT TO:<address>: specify recipient\r\n";
+            case "DATA" -> "214 DATA: send email body, end with <CRLF>.<CRLF>\r\n";
+            case "QUIT" -> "214 QUIT: terminate the session\r\n";
+            default -> "502 Command not implemented or wrong spelling\r\n";
+        };
     }
 
     private String processDataLine(String dataLine) {
