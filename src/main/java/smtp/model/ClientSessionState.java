@@ -6,12 +6,19 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class ClientSessionState {
     private final ByteBuffer clientReadBuffer;
     private ClientSMTPState currentState;
 
     private final List<String> rcptToRecipients = new ArrayList<>();
+    private static final Set<String> validRecipients = Set.of(
+            "abc@def.edu",
+            "ghi@jkl.com",
+            "nmo@pqr.gov",
+            "stu@vwx.de"
+    );
     private StringBuilder messageData = new StringBuilder();
 
     public enum ClientSMTPState {
@@ -161,9 +168,12 @@ public class ClientSessionState {
             case WAITING_RCPT_TO:
                 if (commandType == SMTPCommandType.RCPT_TO) {
                     if (arguments != null && !arguments.isBlank()) {
-                        // TODO: validate rcpts
-                        rcptToRecipients.add(arguments);
-                        response = "250 Ok\r\n";
+                        if (validRecipients.contains(arguments)) {
+                            rcptToRecipients.add(arguments);
+                            response = "250 Ok\r\n";
+                        } else {
+                            response = "550 invalid recipient target: unknown recipient\r\n";
+                        }
                     } else {
                         response = "501 Syntax error in parameters or arguments\r\n";
                     }
