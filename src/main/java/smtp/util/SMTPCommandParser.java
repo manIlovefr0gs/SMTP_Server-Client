@@ -10,7 +10,10 @@ public class SMTPCommandParser {
         final String args = switch (type) {
             case HELO -> trimmed.substring(type.commandString.length()+1);
             case MAIL_FROM, RCPT_TO -> extractAddress(line, type.commandString.length()+1);
-            case DATA, HELP, QUIT -> null;
+            case DATA, QUIT -> null;
+            case HELP -> trimmed.length() > type.commandString.length()
+                         ? trimmed.substring(type.commandString.length()+1)
+                         : null;
         };
         return new SMTPCommand(type, args);
     }
