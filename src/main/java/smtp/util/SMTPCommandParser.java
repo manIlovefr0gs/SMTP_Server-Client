@@ -8,8 +8,8 @@ public class SMTPCommandParser {
         final String trimmed = line.strip();
         final SMTPCommandType type = SMTPCommandType.from(trimmed);
         final String args = switch (type) {
-            case HELO -> trimmed.substring(type.commandString.length());
-            case MAIL_FROM, RCPT_TO -> extractAddress(line, type.commandString.length());
+            case HELO -> trimmed.substring(type.commandString.length()+1);
+            case MAIL_FROM, RCPT_TO -> extractAddress(line, type.commandString.length()+1);
             case DATA, HELP, QUIT -> null;
         };
         return new SMTPCommand(type, args);
