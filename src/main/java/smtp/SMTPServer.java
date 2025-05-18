@@ -1,8 +1,7 @@
 package smtp;
 
+import lombok.extern.java.Log;
 import smtp.model.ClientSessionState;
-import smtp.model.SMTPCommand;
-import smtp.util.SMTPCommandParser;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -13,9 +12,10 @@ import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
-import java.util.Set;
 import java.util.List;
+import java.util.Set;
 
+@Log
 public class SMTPServer {
     private Selector selector;
     private final InetSocketAddress listenAddress;
@@ -37,8 +37,7 @@ public class SMTPServer {
 
             serverChannel.register(this.selector, SelectionKey.OP_ACCEPT);
 
-
-            System.out.println("Server started on port " + listenAddress.getPort());// TODO: replacen mit lombok, sry lovis
+            log.info("Server started on port:" + listenAddress.getPort());
 
             while (!Thread.currentThread().isInterrupted()) {
                 this.selector.select();
@@ -46,7 +45,7 @@ public class SMTPServer {
                 Set<SelectionKey> selectedKeys = this.selector.selectedKeys();
                 Iterator<SelectionKey> keyIterator = selectedKeys.iterator();
 
-                while (keyIterator.hasNext()) { //TODO: needs work
+                while (keyIterator.hasNext()) {
                     SelectionKey key = keyIterator.next();
 
                     keyIterator.remove();
@@ -56,20 +55,20 @@ public class SMTPServer {
                     }
 
                     if (key.isAcceptable()) {
-                        System.out.println("Acceptable event detected"); //TODO: siehe oben
+                        log.info("Acceptable event detected");
                         acceptConnection(key);
                     } else if (key.isReadable()) {
-                        System.out.println("Readable event detected"); // TODO: siehe oben
+                        log.info("Readable event detected");
                         readData(key);
                     }
                 }
             }
 
         } catch (IOException e) {
-            System.err.println("Server exception: " + e.getMessage()); // TODO: siehe oben
+            log.severe("Server exception: " + e.getMessage());
             e.printStackTrace();
         } finally {
-            System.out.println("Server shutting down."); // TODO: siehe oben
+            log.info("Server shutting down.");
         }
     }
 
@@ -79,7 +78,7 @@ public class SMTPServer {
 
             clientChannel.configureBlocking(false);
             InetSocketAddress remoteAddress = (InetSocketAddress) clientChannel.getRemoteAddress();
-            System.out.println("Accepted connection from " + remoteAddress);
+            log.info("Accepted connection from " + remoteAddress);
 
             SelectionKey clientKey = clientChannel.register(this.selector, SelectionKey.OP_READ);
             ByteBuffer clientReadBuffer = ByteBuffer.allocate(1024);
@@ -90,10 +89,10 @@ public class SMTPServer {
             while (greetingBuffer.hasRemaining()) {
                 clientChannel.write(greetingBuffer);
             }
-            System.out.print("Sent to " + remoteAddress + ": " + greeting.replace("\r\n", "<CRLF>\n"));
+            log.info("Sent to " + remoteAddress + ": " + greeting.replace("\r\n", "<CRLF>\n"));
 
         } catch (IOException e) {
-            System.err.println("Server exception: " + e.getMessage()); // TODO: siehe oben
+            log.severe("Server exception: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -104,7 +103,7 @@ public class SMTPServer {
         ByteBuffer readBuffer = clientState.getClientReadBuffer();
 
         if (readBuffer == null) {
-            System.err.println("Error: No buffer attached to key for " + clientChannel.getRemoteAddress()); // TODO: siehe oben
+            log.severe("Error: No buffer attached to key for " + clientChannel.getRemoteAddress());
             closeClientChannel(clientChannel, key);
             return;
         }
@@ -114,7 +113,7 @@ public class SMTPServer {
         if (bytesRead == -1) {
             // connection closed by client
             InetSocketAddress remoteAddress = (InetSocketAddress) clientChannel.getRemoteAddress();
-            System.out.println("Connection closed by client: " + remoteAddress); // TODO: siehe oben
+            log.info("Connection closed by client: " + remoteAddress);
             closeClientChannel(clientChannel, key);
             return;
         }
@@ -128,12 +127,12 @@ public class SMTPServer {
                     while (writeBuffer.hasRemaining()) {
                         clientChannel.write(writeBuffer);
                     }
-                    System.out.print("Sent to " + clientChannel.getRemoteAddress() + ": " + response.replace("\r\n", "<CRLF>\n"));
+                    log.info("Sent to " + clientChannel.getRemoteAddress() + ": " + response.replace("\r\n", "<CRLF>\n"));
                 }
             }
 
             if (clientState.isQuitSent()) {
-                System.out.println("Closing connection for " + clientChannel.getRemoteAddress() + " after QUIT.");
+                log.info("Closing connection for " + clientChannel.getRemoteAddress() + " after QUIT.");
                 closeClientChannel(clientChannel, key);
             }
         }
@@ -144,7 +143,7 @@ public class SMTPServer {
             clientChannel.close();
             key.cancel();
         } catch (IOException e) {
-            System.err.println("Error closing client channel: " + e.getMessage()); // TODO: siehe oben
+            log.severe("Error closing client channel: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -155,7 +154,7 @@ public class SMTPServer {
             try {
                 port = Integer.parseInt(args[0]);
             } catch (NumberFormatException e) {
-                System.err.println("Invalid port argument. Using default port " + DEFAULT_PORT);
+                log.severe("Invalid port argument. Using default port " + DEFAULT_PORT);
             }
         }
 
@@ -163,7 +162,7 @@ public class SMTPServer {
             SMTPServer server = new SMTPServer(port);
             server.startServer();
         } catch (IOException e) {
-            System.err.println("Failed to start server: " + e.getMessage());
+            log.severe("Failed to start server: " + e.getMessage());
             e.printStackTrace();
         }
     }

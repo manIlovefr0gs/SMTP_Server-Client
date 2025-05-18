@@ -1,6 +1,8 @@
 package smtp.model;
 
+import lombok.Getter;
 import smtp.util.SMTPCommandParser;
+import lombok.extern.java.Log;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -8,7 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+@Log
 public class ClientSessionState {
+    @Getter
     private final ByteBuffer clientReadBuffer;
     private ClientSMTPState currentState;
 
@@ -37,13 +41,9 @@ public class ClientSessionState {
         this.currentState = ClientSMTPState.CONNECTED;
     }
 
-    public ByteBuffer getClientReadBuffer() {
-        return clientReadBuffer;
-    }
-
     public void setCurrentState(ClientSMTPState currentState) {
         this.currentState = currentState;
-        System.out.println("Client state changed to: " + currentState);
+        log.info("Client state changed to: " + currentState);
     }
 
     public List<String> processReadBuffer() {
@@ -84,7 +84,7 @@ public class ClientSessionState {
                             lineStart = clientReadBuffer.position();
 
                         } else {
-                            System.err.println("Error processing line segment in buffer.");
+                            log.severe("Error processing line segment in buffer.");
                             responses.add("500 Internal server error\r\n");
                             return responses;
                         }
@@ -110,7 +110,7 @@ public class ClientSessionState {
 
     private String processCommandLine(String commandLine) {
         SMTPCommand command = SMTPCommandParser.parse(commandLine);
-        System.out.println("Parsed command: " + command.getType() + " with args: '" + command.getArguments() + "'");
+        log.info("Parsed command: " + command.getType() + " with args: '" + command.getArguments() + "'");
 
         SMTPCommandType commandType = command.getType();
         String arguments = command.getArguments();
@@ -125,7 +125,7 @@ public class ClientSessionState {
                     setCurrentState(ClientSMTPState.QUIT_SENT);
                     response = "221 Tschau Kakao\r\n";
                 } else if (commandType == SMTPCommandType.HELP) {
-                    response = "214 Supported commands: HELO MAIL FROM RCPT TO DATA HELP QUIT\r\n";
+                    response = "214 Supported commands: HELO, MAIL FROM, RCPT TO, DATA, HELP, QUIT\r\n";
                 } else {
                     response = "503 Bad sequence of commands\r\n";
                 }
@@ -139,7 +139,7 @@ public class ClientSessionState {
                     setCurrentState(ClientSMTPState.QUIT_SENT);
                     response = "221 Tschau Kakao\r\n";
                 } else if (commandType == SMTPCommandType.HELP) {
-                    response = "214 Supported commands: HELO MAIL FROM RCPT TO DATA HELP QUIT\r\n";
+                    response = "214 Supported commands: HELO, MAIL FROM, RCPT TO, DATA, HELP, QUIT\r\n";
                 } else {
                     response = "503 Bad sequence of commands\r\n";
                 }
@@ -159,7 +159,7 @@ public class ClientSessionState {
                     setCurrentState(ClientSMTPState.QUIT_SENT);
                     response = "221 Tschau Kakao\r\n";
                 } else if (commandType == SMTPCommandType.HELP) {
-                    response = "214 Supported commands: HELO MAIL FROM RCPT TO DATA HELP QUIT\r\n";
+                    response = "214 Supported commands: HELO, MAIL FROM, RCPT TO, DATA, HELP, QUIT\r\n";
                 } else {
                     response = "503 Bad sequence of commands\r\n";
                 }
@@ -189,7 +189,7 @@ public class ClientSessionState {
                     setCurrentState(ClientSMTPState.QUIT_SENT);
                     response = "221 Tschau Kakao\r\n";
                 } else if (commandType == SMTPCommandType.HELP) {
-                    response = "214 Supported commands: HELO MAIL FROM RCPT TO DATA HELP QUIT\r\n";
+                    response = "214 Supported commands: HELO, MAIL FROM, RCPT TO, DATA, HELP, QUIT\r\n";
                 } else {
                     response = "503 Bad sequence of commands\r\n";
                 }
@@ -201,7 +201,7 @@ public class ClientSessionState {
 
             default:
                 response = "500 Internal server error (unknown state)\r\n";
-                System.err.println("Client in unknown state: " + currentState + " received command: " + commandLine);
+                log.severe("Client in unknown state: " + currentState + " received command: " + commandLine);
                 break;
         }
 
@@ -210,7 +210,7 @@ public class ClientSessionState {
 
     private String processDataLine(String dataLine) {
         if (".".equals(dataLine.strip())) {
-            System.out.println("End of DATA detected.");
+            log.info("End of DATA detected.");
 
             // TODO: save message
 
@@ -230,6 +230,6 @@ public class ClientSessionState {
     private void resetTransactionState() {
         rcptToRecipients.clear();
         messageData = new StringBuilder();
-        System.out.println("Transaction state reset.");
+        log.info("Transaction state reset.");
     }
 }
