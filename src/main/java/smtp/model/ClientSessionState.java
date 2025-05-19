@@ -52,6 +52,7 @@ public class ClientSessionState {
         clientReadBuffer.flip();
         int lineStart = clientReadBuffer.position();
 
+        try{
         while (clientReadBuffer.hasRemaining()) {
             byte b = clientReadBuffer.get();
 
@@ -84,7 +85,7 @@ public class ClientSessionState {
                             lineStart = clientReadBuffer.position();
 
                         } else {
-                            log.severe("Error processing line segment in buffer.");
+                            log.warning("Error processing line segment in buffer.");
                             responses.add("500 Internal server error\r\n");
                             return responses;
                         }
@@ -100,7 +101,12 @@ public class ClientSessionState {
                     clientReadBuffer.position(clientReadBuffer.position() - 1);
                     break;
                 }
+                }
             }
+        } catch (IllegalArgumentException e) {
+            responses.add("500 Syntax error, command unrecognized\r\n");
+        } catch (Exception e) {
+            responses.add("451 Requested action aborted: local error in processing\r\n");
         }
 
         clientReadBuffer.compact();
