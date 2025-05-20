@@ -1,4 +1,4 @@
-package smtp;
+package smtp.model;
 
 public class SMTPCommand {
     private final SMTPCommandType type;

@@ -1,13 +1,19 @@
-package smtp;
+package smtp.util;
+
+import smtp.model.SMTPCommand;
+import smtp.model.SMTPCommandType;
 
 public class SMTPCommandParser {
     public static SMTPCommand parse(String line) {
-        final String trimmed = line.strip().trim();
+        final String trimmed = line.strip();
         final SMTPCommandType type = SMTPCommandType.from(trimmed);
         final String args = switch (type) {
-            case HELO -> trimmed.substring(type.commandString.length());
-            case MAIL_FROM, RCPT_TO -> extractAddress(line, type.commandString.length());
-            case DATA, HELP, QUIT -> null;
+            case HELO -> trimmed.substring(type.commandString.length()+1);
+            case MAIL_FROM, RCPT_TO -> extractAddress(line, type.commandString.length()+1);
+            case DATA, QUIT -> null;
+            case HELP -> trimmed.length() > type.commandString.length()
+                         ? trimmed.substring(type.commandString.length()+1)
+                         : null;
         };
         return new SMTPCommand(type, args);
     }
