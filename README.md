@@ -20,7 +20,7 @@ inklusive Unterstützung für grundlegende Kommandos und Nachrichtenpersistenz.
 
 ## Automatische Ausführung mit Vorgabe-Client
 
-Während der Host aktiv ist, führe den **SMTPClient** mit folgenden Argumenten aus:
+Während der Host aktiv ist, führe den `SMTPClient` aus dem SMTPClient Ordner aus [ISIS](https://isis.tu-berlin.de/mod/folder/view.php?id=2004181) mit folgenden Argumenten aus:
 
 java SMTPClient localhost 8025
 
@@ -31,11 +31,13 @@ java SMTPClient localhost 8025
 ### Linux/macOS
 
 Im Terminal:
+
 netcat localhost 8025
 
 ### Windows (mit Ncat/Nmap)
 
 Im Terminal:
+
 ncat localhost 8025
 
 - Ncat ist Teil von [Nmap](https://nmap.org/ncat/)
