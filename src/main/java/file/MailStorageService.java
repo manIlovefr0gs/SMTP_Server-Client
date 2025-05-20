@@ -30,14 +30,15 @@ public class MailStorageService {
     }
 
     @SuppressWarnings("ResultOfMethodCallIgnored")
-    public int storeMessage(String client, String sender, List<String> recipients, String messageBody) throws IOException {
-        final int messageId = random.nextInt(10_000);
-        final String filename = buildFileName(sender, messageId);
+    public void storeMessage(String client, String sender, List<String> recipients, String messageBody) throws IOException {
+
 
         messageBody = createTimestampLine(client) + messageBody;
 
         for (final String recipient : recipients) {
-            final Path dirPath = Paths.get(BASE_DIR, sender, recipient);
+            final int messageId = random.nextInt(10_000);
+            final String filename = buildFileName(sender, messageId);
+            final Path dirPath = Paths.get(BASE_DIR, recipient);
             Files.createDirectories(dirPath);
             final Path filePath = dirPath.resolve(filename);
             try (final FileChannel fileChannel = FileChannel.open(filePath, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
@@ -48,7 +49,6 @@ public class MailStorageService {
                 }
             }
         }
-        return messageId;
     }
 
     public static String createTimestampLine(String clientName) {
