@@ -18,7 +18,7 @@ public enum SMTPCommandType {
         this.commandString = commandString;
     }
 
-
+    //formatiert Command in einheitliches Format
     public static SMTPCommandType from(String line) {
         final String trimmed = line.strip().toUpperCase();
         return Arrays.stream(values()) //
@@ -26,4 +26,5 @@ public enum SMTPCommandType {
                 .findFirst() //
                 .orElseThrow(() -> new IllegalArgumentException(line));
     }
+
 }

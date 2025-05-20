@@ -17,10 +17,12 @@ import java.util.Locale;
 
 
 public class MailStorageService {
+
     private static final String SENDER_FILE_NAME_REGEX = "[^a-zA-Z0-9@._-]";
     protected static final String BASE_DIR = "data";
     private final Random random = new Random();
 
+    //ersetzt unerlaubte Zeichen mit Unterstrichen
     protected static String sanitizeSenderForFileName(String sender) {
         return sender.replaceAll(SENDER_FILE_NAME_REGEX, "_");
     }
@@ -29,9 +31,12 @@ public class MailStorageService {
         return sanitizeSenderForFileName(sender) + "_" + messageId;
     }
 
+/*Speichert eine E-Mail-Nachricht für alle angegebenen Empfänger im Dateisystem
+ * Für jeden Empfänger wird ein Verzeichnis unterhalb des Data-Verzeichnis erstellt (falls nicht vorhanden).
+ * Die Nachricht wird mit einem Zeitstempel versehen und als Datei gespeichert.
+*/
     @SuppressWarnings("ResultOfMethodCallIgnored")
     public void storeMessage(String client, String sender, List<String> recipients, String messageBody) throws IOException {
-
 
         messageBody = createTimestampLine(client) + messageBody;
 
@@ -50,6 +55,7 @@ public class MailStorageService {
             }
         }
     }
+
 
     public static String createTimestampLine(String clientName) {
         ZonedDateTime now = ZonedDateTime.now();

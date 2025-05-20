@@ -15,6 +15,20 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * SMTPServer implementiert einen einfachen, nicht-blockierenden SMTP-Server mit Java NIO.
+ *
+ * Hauptfunktionen:
+ * - Startet einen Server, der auf eingehende SMTP-Verbindungen wartet.
+ * - Akzeptiert neue Client-Verbindungen und sendet ein Begrüßungsbanner.
+ * - Liest und verarbeitet SMTP-Befehle von Clients (z.\ B. HELO, MAIL FROM, RCPT TO, DATA, QUIT).
+ * - Verwaltet den Sitzungszustand jedes Clients über ClientSessionState.
+ * - Gibt SMTP-Antworten an den Client zurück und speichert E-Mails über MailStorageService.
+ * - Unterstützt mehrere gleichzeitige Verbindungen durch Verwendung von Java NIO Selectors.
+ *
+ * Der Server kann über die main-Methode gestartet werden. Der Port ist konfigurierbar (Standard: 8025).
+ */
+
 @Log
 public class SMTPServer {
     private Selector selector;
@@ -22,21 +36,30 @@ public class SMTPServer {
     private static final int DEFAULT_PORT = 8025;
     private ServerSocketChannel serverSocketChannel;
 
+    //Konstruktor
     public SMTPServer(int port) throws IOException {
         this.listenAddress = new InetSocketAddress(port);
     }
 
+    // Startet den SMTP-Server und verarbeitet eingehende Verbindungen sowie Client-Anfragen
     public void startServer() throws IOException {
+
         selector = Selector.open();
+        //Öffnet einen Selector und einen ServerSocketChannel
         serverSocketChannel = ServerSocketChannel.open();
 
+        //Bindet den Server an die konfigurierte Adresse und Port
         serverSocketChannel.configureBlocking(false);
         serverSocketChannel.bind(listenAddress);
+
+        //Registriert den ServerSocketChannel für eingehende Verbindungen
         serverSocketChannel.register(selector, SelectionKey.OP_ACCEPT);
 
         log.info("Server started on port:" + listenAddress.getPort());
 
         try {
+
+            //Wartet in einer Schleife auf Ereignisse (Verbindungen oder Daten von Clients)
             while (selector.isOpen()) {
                 selector.select();
 
@@ -60,6 +83,7 @@ public class SMTPServer {
                     }
                 }
             }
+            // Wirft IOException bei Netzwerkfehlern
         } catch (IOException e) {
             log.severe("Server exception: " + e.getMessage());
             e.printStackTrace();
@@ -68,6 +92,7 @@ public class SMTPServer {
         }
     }
 
+    //Akzeptiert neue Verbindungen und sendet eine Begrüßung
     private void acceptConnection(SelectionKey key) throws IOException {
         ServerSocketChannel serverChannel = (ServerSocketChannel) key.channel();
         SocketChannel clientChannel = serverChannel.accept();
@@ -90,12 +115,9 @@ public class SMTPServer {
                 clientChannel.write(greetingBuffer);
             }
             log.info("Sent to " + remoteAddress + ": " + greeting.replace("\r\n", "<CRLF>\n"));
-
-
-
-
     }
 
+    //Liest und verarbeitet SMTP-Befehle von verbundenen Clients
     private void readData(SelectionKey key) throws IOException {
         SocketChannel clientChannel = (SocketChannel) key.channel();
         ClientSessionState clientState = (ClientSessionState) key.attachment();
@@ -137,6 +159,7 @@ public class SMTPServer {
         }
     }
 
+    //Schließt Verbindungen nach QUIT oder bei Fehlern
     private void closeClientChannel(SocketChannel clientChannel, SelectionKey key) {
         try {
             clientChannel.close();
@@ -147,6 +170,13 @@ public class SMTPServer {
         }
     }
 
+
+    /**
+     * Main-Methode zum Starten des SMTP-Servers.
+     * Nimmt einen optionalen Port-Parameter entgegen (Standard: 8025).
+     *
+     * @param args Kommandozeilenargumente
+     */
     public static void main(String[] args) {
         int port = DEFAULT_PORT;
         if (args.length > 0) {
