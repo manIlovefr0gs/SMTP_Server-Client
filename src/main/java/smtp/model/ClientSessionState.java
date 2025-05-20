@@ -18,6 +18,7 @@ public class ClientSessionState {
     private final ByteBuffer clientReadBuffer;
     private ClientSMTPState currentState;
 
+    private String clientName;
     private String mailFromSender;
     private final List<String> rcptToRecipients = new ArrayList<>();
     private static final Set<String> validRecipients = Set.of(
@@ -130,6 +131,7 @@ public class ClientSessionState {
             case CONNECTED:
                 if (commandType == SMTPCommandType.HELO) {
                     setCurrentState(ClientSMTPState.WAITING_MAIL_FROM);
+                    clientName = arguments;
                     response = "250 " + (arguments != null && !arguments.isBlank() ? arguments : "localhost") + "\r\n";
                 } else if (commandType == SMTPCommandType.QUIT) {
                     setCurrentState(ClientSMTPState.QUIT_SENT);
@@ -234,7 +236,7 @@ public class ClientSessionState {
 
             //Store data after DATA successfully terminated
             try {
-                filestorage.storeMessage(mailFromSender, rcptToRecipients, messageData.toString());
+                filestorage.storeMessage(clientName, mailFromSender, rcptToRecipients, messageData.toString());
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }

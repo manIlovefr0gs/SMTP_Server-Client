@@ -10,6 +10,11 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Random;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
+
 
 public class MailStorageService {
     private static final String SENDER_FILE_NAME_REGEX = "[^a-zA-Z0-9@._-]";
@@ -25,9 +30,11 @@ public class MailStorageService {
     }
 
     @SuppressWarnings("ResultOfMethodCallIgnored")
-    public int storeMessage(String sender, List<String> recipients, String messageBody) throws IOException {
+    public int storeMessage(String client, String sender, List<String> recipients, String messageBody) throws IOException {
         final int messageId = random.nextInt(10_000);
         final String filename = buildFileName(sender, messageId);
+
+        messageBody = createTimestampLine(client) + messageBody;
 
         for (final String recipient : recipients) {
             final Path dirPath = Paths.get(BASE_DIR, sender, recipient);
@@ -43,4 +50,13 @@ public class MailStorageService {
         }
         return messageId;
     }
+
+    public static String createTimestampLine(String clientName) {
+        ZonedDateTime now = ZonedDateTime.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM yy HH:mm:ss z", Locale.ENGLISH);
+        String dateTime = now.format(formatter);
+
+        return "Received: FROM " + clientName + " BY SMTPServer ; " + dateTime +"\n";
+    }
+
 }
