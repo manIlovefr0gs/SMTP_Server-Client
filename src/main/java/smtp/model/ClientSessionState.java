@@ -1,9 +1,11 @@
 package smtp.model;
 
+import file.MailStorageService;
 import lombok.Getter;
 import smtp.util.SMTPCommandParser;
 import lombok.extern.java.Log;
 
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -16,6 +18,7 @@ public class ClientSessionState {
     private final ByteBuffer clientReadBuffer;
     private ClientSMTPState currentState;
 
+    private String mailFromSender;
     private final List<String> rcptToRecipients = new ArrayList<>();
     private static final Set<String> validRecipients = Set.of(
             "abc@def.edu",
@@ -25,9 +28,10 @@ public class ClientSessionState {
     );
     private StringBuilder messageData = new StringBuilder();
 
+    private MailStorageService filestorage = new MailStorageService();
+
     public enum ClientSMTPState {
         CONNECTED,
-        WAITING_HELO,
         WAITING_MAIL_FROM,
         WAITING_RCPT_TO,
         WAITING_DATA,
@@ -139,26 +143,10 @@ public class ClientSessionState {
                 }
                 break;
 
-            case WAITING_HELO:
-                if (commandType == SMTPCommandType.HELO) {
-                    setCurrentState(ClientSMTPState.WAITING_MAIL_FROM);
-                    response = "250 " + (arguments != null && !arguments.isBlank() ? arguments : "localhost") + "\r\n";
-                } else if (commandType == SMTPCommandType.QUIT) {
-                    setCurrentState(ClientSMTPState.QUIT_SENT);
-                    response = "221 Tschau Kakao\r\n";
-                } else if (commandType == SMTPCommandType.HELP) {
-
-
-                    response = getHelp(arguments);
-
-                } else {
-                    response = "503 Bad sequence of commands\r\n";
-                }
-                break;
-
             case WAITING_MAIL_FROM:
                 if (commandType == SMTPCommandType.MAIL_FROM) {
                     if (arguments != null && !arguments.isBlank()) {
+                        mailFromSender = arguments;
                         rcptToRecipients.clear();
                         messageData = new StringBuilder();
                         setCurrentState(ClientSMTPState.WAITING_RCPT_TO);
@@ -182,10 +170,14 @@ public class ClientSessionState {
                 if (commandType == SMTPCommandType.RCPT_TO) {
                     if (arguments != null && !arguments.isBlank()) {
                         if (validRecipients.contains(arguments)) {
-                            rcptToRecipients.add(arguments);
-                            response = "250 Ok\r\n";
+                            if (!rcptToRecipients.contains(arguments)) {
+                                rcptToRecipients.add(arguments);
+                                response = "250 Ok\r\n";
+                            } else {
+                                response = "550 duplicate recipient not allowed\r\n";
+                            }
                         } else {
-                            response = "550 invalid recipient target: unknown recipient\r\n";
+                            response = "550 recipient not found: unknown recipient\r\n";
                         }
                     } else {
                         response = "501 Syntax error in parameters or arguments\r\n";
@@ -239,13 +231,19 @@ public class ClientSessionState {
         if (".".equals(dataLine.strip())) {
             log.info("End of DATA detected.");
 
-            // TODO: save message
+
+            //Store data after DATA successfully terminated
+            try {
+                filestorage.storeMessage(mailFromSender, rcptToRecipients, messageData.toString());
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
 
             resetTransactionState();
             setCurrentState(ClientSMTPState.WAITING_MAIL_FROM);
             return "250 Ok: message queued\r\n";
         } else {
-            messageData.append(dataLine).append("\r\n");
+            messageData.append(dataLine).append("\n");
             return null;
         }
     }
@@ -255,6 +253,7 @@ public class ClientSessionState {
     }
 
     private void resetTransactionState() {
+        mailFromSender = null;
         rcptToRecipients.clear();
         messageData = new StringBuilder();
         log.info("Transaction state reset.");
