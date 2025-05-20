@@ -51,13 +51,13 @@ Nach erfolgreicher Eingabe von `DATA` und Bestätigung durch `250 OK` wird die N
 **Dateiablage** erfolgt unter:
 
 ```
-<Projektverzeichnis>/data/<sender>/<recipient>/<sender>_<messageId>
+<Projektverzeichnis>/data/<recipient>/<sender>_<messageId>
 ```
 
 ### Beispiel:
 
 ```
-data/abc@def.edu/ghi@jkl.com/abc@def.edu_4029
+data/ghi@jkl.com/abc@def.edu_4029
 ```
 
 - Die Verzeichnisse werden automatisch erstellt
