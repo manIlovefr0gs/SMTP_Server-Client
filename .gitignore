@@ -2,6 +2,12 @@
 /.idea
 *.iml
 
+#macOS
+.DS_Store
+
+#DataOutput of SMTPServer
+/data
+
 # Gradle
 /.gradle
 /build

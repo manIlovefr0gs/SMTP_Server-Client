@@ -15,7 +15,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 
-
 public class MailStorageService {
     private static final String SENDER_FILE_NAME_REGEX = "[^a-zA-Z0-9@._-]";
     protected static final String BASE_DIR = "data";
@@ -56,7 +55,7 @@ public class MailStorageService {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM yy HH:mm:ss z", Locale.ENGLISH);
         String dateTime = now.format(formatter);
 
-        return "Received: FROM " + clientName + " BY SMTPServer ; " + dateTime +"\n";
+        return "Received: FROM " + clientName + " BY SMTPServer ; " + dateTime + "\n";
     }
 
 }
