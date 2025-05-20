@@ -9,7 +9,7 @@ inklusive Unterstützung für grundlegende Kommandos und Nachrichtenpersistenz.
 
 ### Projekt herunterladen
 - Projektordner in IntelliJ IDEA:
-  - *Startseite -> Clone Repository -> Https Link einfügen
+  - Startseite -> Clone Repository -> Https Link einfügen
 
 ### Server starten
 - Executable main in `SMTPServer` 
